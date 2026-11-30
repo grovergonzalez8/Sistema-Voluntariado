@@ -186,6 +186,7 @@ export function createAppRouter(
                                 services.projectActivityParticipations
                               }
                               activityService={services.projectActivities}
+                              taskService={services.projectTasks}
                               service={services.projects}
                             />
                           ),

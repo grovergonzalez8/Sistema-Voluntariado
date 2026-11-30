@@ -23,6 +23,8 @@ export type {
   ProjectPage,
 } from './application/project-management-gateway';
 export { ProjectManagementService } from './application/project-management-service';
+export { ProjectTaskService } from './application/project-task-service';
+export { SupabaseProjectTaskGateway } from './infrastructure/supabase-project-task-gateway';
 export type {
   CanonicalProjectActivityInput,
   ProjectActivity,

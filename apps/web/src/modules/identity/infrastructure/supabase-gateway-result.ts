@@ -37,7 +37,7 @@ const knownErrors: Readonly<Record<string, AppErrorCode>> = {
 
 export function supabaseFailure<T>(error: SupabaseErrorLike): Result<T> {
   const code = knownErrors[error.message] ?? 'unexpected';
-  const messages: Readonly<Record<AppErrorCode, string>> = {
+  const messages: Readonly<Partial<Record<AppErrorCode, string>>> = {
     'account-blocked': 'La cuenta no está activa.',
     'attendance-stale': 'La asistencia cambió desde la última lectura.',
     configuration: 'La aplicación no está configurada correctamente.',
@@ -63,7 +63,10 @@ export function supabaseFailure<T>(error: SupabaseErrorLike): Result<T> {
     validation: 'La solicitud no es válida.',
   };
 
-  return failure({ code, message: messages[code] });
+  return failure({
+    code,
+    message: messages[code] ?? 'No fue posible completar la operación.',
+  });
 }
 
 export function unknownFailure<T>(): Result<T> {

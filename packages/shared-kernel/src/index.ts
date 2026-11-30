@@ -1,5 +1,6 @@
 export type AppErrorCode =
   | 'account-blocked'
+  | 'assignment-open-tasks'
   | 'attendance-stale'
   | 'configuration'
   | 'conflict'
@@ -14,8 +15,11 @@ export type AppErrorCode =
   | 'network'
   | 'not-found'
   | 'origin-denied'
+  | 'project-open-tasks'
   | 'role-not-grantable'
   | 'server'
+  | 'task-assignment-ineligible'
+  | 'task-stale'
   | 'unexpected'
   | 'unauthenticated'
   | 'validation';

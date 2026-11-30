@@ -22,10 +22,12 @@ import {
   ProjectActivityAttendanceService,
   ProjectActivityParticipationService,
   ProjectManagementService,
+  ProjectTaskService,
   SupabaseProjectActivityGateway,
   SupabaseProjectActivityAttendanceGateway,
   SupabaseProjectActivityParticipationGateway,
   SupabaseProjectManagementGateway,
+  SupabaseProjectTaskGateway,
   type ProjectAuthorizationPort,
 } from '../../modules/projects';
 import {
@@ -48,6 +50,7 @@ export interface ApplicationServices {
   readonly projectActivityAttendances: ProjectActivityAttendanceService;
   readonly projectActivityParticipations: ProjectActivityParticipationService;
   readonly projects: ProjectManagementService;
+  readonly projectTasks: ProjectTaskService;
   readonly volunteers: VolunteerRegistryService;
 }
 
@@ -141,6 +144,9 @@ export function createApplicationServices(
     projectActivityAttendances,
     projectActivityParticipations,
     projects,
+    projectTasks: new ProjectTaskService(
+      new SupabaseProjectTaskGateway(supabase),
+    ),
     volunteers,
   };
 }

@@ -61,6 +61,16 @@ Dentro de una Activity, administrator y manager contextual ven Participants actu
 
 Dentro de Activity Participants, administrator y manager contextual pueden registrar `Presente` o `Ausente` para cada Participation —aunque esté finalizada— cuando la Activity está completed y el Project permanece active. La ausencia de fila se muestra como `Sin registrar` solo después de una lectura exitosa. Las Activities scheduled/cancelled y los Projects closed conservan los estados como histórico read-only; un conflicto de corrección relee el estado autoritativo sin sobrescribirlo. No existe asistencia genérica, por horas o check-in, RSVP, responsable individual, recurrencia, calendario externo, aprobación, capacidad, autoinscripción, scope genérico ni acceso para coordinator o voluntarios.
 
+## Tareas del proyecto
+
+En **Tareas**, administrator y project manager con alcance vigente pueden organizar el trabajo de un proyecto activo. Una tarea nace pendiente, con prioridad normal y responsable opcional. El formulario permite cambiar título, descripción, prioridad, fecha límite y responsable. El selector ofrece únicamente asignaciones activas de ese proyecto y permite dejar la tarea sin responsable.
+
+Una tarea pendiente se puede iniciar, completar o cancelar. Una tarea en curso puede volver a pendiente, completarse o cancelarse. Completar o cancelar requiere confirmación. El historial conserva el responsable de la ocurrencia exacta aunque la asignación finalice. Las tareas terminales y las de proyectos cerrados se consultan en solo lectura.
+
+Los filtros combinan estado, prioridad, instancia de asignación o ausencia de responsable, y vencimiento. La fecha límite es inclusiva y una tarea abierta se marca vencida a partir del siguiente día civil en America/La_Paz. **Actualizar tareas** vuelve a consultar PostgreSQL. Si alguien guardó una edición concurrente, la pantalla conserva una copia del borrador y exige revisar la revisión vigente para volver a guardar.
+
+PostgreSQL impide cerrar un proyecto si quedan tareas abiertas, después de comprobar asignaciones activas y actividades programadas. También impide finalizar una asignación con tareas abiertas a su cargo, después de comprobar participaciones en actividades programadas. El mensaje enlaza a tareas pendientes o en curso. Completar, cancelar, reasignar o desasignar libera el impedimento de esa asignación.
+
 ## Estados observables
 
 - Invitaciones y cuentas: carga, vacío, error seguro, envío y confirmación.

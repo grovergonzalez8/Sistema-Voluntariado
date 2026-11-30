@@ -19,7 +19,9 @@ Los hitos 0005 y 0006 aplicaron después la misma decisión incremental: 0005 in
 
 El hito 0007 aplicó la decisión a `project_activity_participations` solo después de definir sujeto Volunteer, elegibilidad por Project Assignment, lifecycle histórico, autoridad contextual, guards y concurrencia.
 
-El hito 0011 aplica la decisión a `project_activity_attendances` después de definir cardinalidad por Participation, estados `present|absent`, ausencia de fila como no registrado, mutabilidad solo en Activity completed de Project active, corrección optimista, autorización contextual, auditoría y carreras. RSVP, self-join, Tasks, recurrencia, calendarios, capacidad, horas y aprobación continúan diferidos.
+El hito 0011 aplica la decisión a `project_activity_attendances` después de definir cardinalidad por Participation, estados `present|absent`, ausencia de fila como no registrado, mutabilidad solo en Activity completed de Project active, corrección optimista, autorización contextual, auditoría y carreras. RSVP, self-join, recurrencia, calendarios, capacidad, horas y aprobación continúan diferidos.
+
+El [ExecPlan 0021](../exec-plans/0021-project-tasks-v1.md) aplica la misma decisión a `project_tasks`. La tarea pertenece a Projects, referencia opcionalmente una ocurrencia de Project Volunteer Assignment y usa revisión optimista, estados terminales, fecha civil y guards transaccionales.
 
 ## Alternativas
 

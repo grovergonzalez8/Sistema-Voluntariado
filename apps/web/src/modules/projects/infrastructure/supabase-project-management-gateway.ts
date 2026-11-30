@@ -27,6 +27,8 @@ interface SupabaseErrorLike {
 }
 
 const errorCodes: Readonly<Record<string, AppErrorCode>> = {
+  assignment_has_open_tasks: 'assignment-open-tasks',
+  project_has_open_tasks: 'project-open-tasks',
   assignment_already_active: 'conflict',
   assignment_already_ended: 'conflict',
   assignment_not_found: 'not-found',
@@ -50,6 +52,10 @@ const errorCodes: Readonly<Record<string, AppErrorCode>> = {
 
 const specificMessages: Readonly<Record<string, string>> = {
   account_not_found: 'No se encontró la cuenta solicitada.',
+  assignment_has_open_tasks:
+    'Completa, cancela, reasigna o desasigna las tareas abiertas de esta asignación antes de finalizarla.',
+  project_has_open_tasks:
+    'Completa o cancela todas las tareas abiertas antes de cerrar el proyecto.',
   assignment_already_active:
     'El voluntario ya tiene una asignación activa a este proyecto.',
   assignment_already_ended: 'La asignación ya había sido finalizada.',

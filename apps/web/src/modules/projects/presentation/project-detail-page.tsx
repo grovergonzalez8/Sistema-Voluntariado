@@ -34,6 +34,11 @@ import type {
 import type { Project } from '../domain/project';
 import type { ProjectCapabilities } from '../application/project-authorization-port';
 import { ProjectActivitiesSection } from './project-activities-section';
+import {
+  ProjectTasksSection,
+  type ProjectTaskListAction,
+} from './project-tasks-section';
+import type { ProjectTaskService } from '../application/project-task-service';
 import { getProjectStatusTone } from './project-status-badge-tone';
 
 interface ProjectDetailPageProps {
@@ -41,6 +46,7 @@ interface ProjectDetailPageProps {
   readonly activityParticipationService: ProjectActivityParticipationService;
   readonly activityService: ProjectActivityService;
   readonly service: ProjectManagementService;
+  readonly taskService: ProjectTaskService;
 }
 
 export function ProjectDetailPage(props: ProjectDetailPageProps) {
@@ -54,6 +60,7 @@ function ProjectDetailForResource({
   activityParticipationService,
   activityService,
   service,
+  taskService,
 }: ProjectDetailPageProps & { readonly id: string }) {
   const [project, setProject] = useState<Project | null>(null);
   const [assignments, setAssignments] = useState<
@@ -74,10 +81,15 @@ function ProjectDetailForResource({
   >([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [taskGuard, setTaskGuard] = useState<{
+    readonly assignmentId?: string;
+  } | null>(null);
+  const [taskListAction, setTaskListAction] = useState<ProjectTaskListAction>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const [loadAttempt, setLoadAttempt] = useState(0);
+  const detailRequest = useRef(0);
   const mounted = useRef(false);
   const inFlight = useRef(false);
   const { t } = useTranslation();
@@ -87,6 +99,7 @@ function ProjectDetailForResource({
     mounted.current = true;
     return () => {
       mounted.current = false;
+      detailRequest.current += 1;
     };
   }, []);
 
@@ -138,66 +151,47 @@ function ProjectDetailForResource({
 
   const load = useCallback(async () => {
     if (!isMounted()) return;
+    const request = ++detailRequest.current;
     try {
       const result = await fetchDetail();
-      if (!isMounted()) return;
+      if (!isMounted() || request !== detailRequest.current) return;
       if (!result.ok) {
         setProject(null);
         setCapabilities(null);
-        setError(result.error);
+        setLoadError(result.error);
       } else {
         setProject(result.project);
         setAssignments(result.assignments);
         setCapabilities(result.capabilities);
         setManagerAssignments(result.managerAssignments);
-        setError(null);
+        setLoadError(null);
       }
       setLoading(false);
     } catch {
-      if (!isMounted()) return;
+      if (!isMounted() || request !== detailRequest.current) return;
       setProject(null);
       setCapabilities(null);
-      setError(t('common.resourceLoadError'));
+      setLoadError(t('common.resourceLoadError'));
       setLoading(false);
     }
   }, [fetchDetail, t, isMounted]);
 
   useEffect(() => {
     let active = true;
-    void fetchDetail().then(
-      (result) => {
-        if (!active) return;
-        if (!result.ok) {
-          setProject(null);
-          setCapabilities(null);
-          setError(result.error);
-        } else {
-          setProject(result.project);
-          setAssignments(result.assignments);
-          setCapabilities(result.capabilities);
-          setManagerAssignments(result.managerAssignments);
-          setError(null);
-        }
-        setLoading(false);
-      },
-      () => {
-        if (!active) return;
-        setProject(null);
-        setCapabilities(null);
-        setError(t('common.resourceLoadError'));
-        setLoading(false);
-      },
-    );
+    void Promise.resolve().then(async () => {
+      if (active) await load();
+    });
     return () => {
       active = false;
     };
-  }, [fetchDetail, loadAttempt, t]);
+  }, [load]);
 
   const runOperation = async (operation: () => Promise<void>) => {
     if (!isMounted() || inFlight.current || project?.id !== id || !capabilities)
       return;
     inFlight.current = true;
     setBusy(true);
+    setTaskGuard(null);
     setError(null);
     setSuccess(null);
     try {
@@ -290,6 +284,9 @@ function ProjectDetailForResource({
       if (result.ok && result.value.projectId === id) {
         setSuccess(t('projects.finished'));
         await load();
+        if (isMounted()) setTaskListAction({});
+      } else if (!result.ok && result.error.code === 'assignment-open-tasks') {
+        setTaskGuard({ assignmentId });
       } else
         setError(
           result.ok ? t('common.resourceSaveError') : result.error.message,
@@ -305,7 +302,10 @@ function ProjectDetailForResource({
       if (!isMounted()) return;
       if (result.ok && result.value.id === id) {
         setSuccess(t('projects.closed'));
+        setTaskListAction({ filters: {} });
         await load();
+      } else if (!result.ok && result.error.code === 'project-open-tasks') {
+        setTaskGuard({});
       } else
         setError(
           result.ok ? t('common.resourceSaveError') : result.error.message,
@@ -315,15 +315,15 @@ function ProjectDetailForResource({
 
   if (loading && !project)
     return <LoadingState>{t('common.loading')}</LoadingState>;
-  if (error && !project)
+  if (loadError && !project)
     return (
       <section>
-        <Notice tone="error">{error}</Notice>
+        <Notice tone="error">{loadError}</Notice>
         <Button
           onClick={() => {
-            setError(null);
+            setLoadError(null);
             setLoading(true);
-            setLoadAttempt((attempt) => attempt + 1);
+            void load();
           }}
         >
           {t('common.retry')}
@@ -382,6 +382,38 @@ function ProjectDetailForResource({
       <div className="feedback-stack">
         {error ? <Notice tone="error">{error}</Notice> : null}
         {success ? <Notice tone="success">{success}</Notice> : null}
+        {taskGuard ? (
+          <Notice tone="error">
+            <p>
+              {t(
+                taskGuard.assignmentId
+                  ? 'projects.tasks.errors.finishGuard'
+                  : 'projects.tasks.errors.closeGuard',
+              )}
+            </p>
+            <div className="button-row">
+              {(['pending', 'in_progress'] as const).map((status) => (
+                <a
+                  className="button"
+                  href="#project-tasks"
+                  key={status}
+                  onClick={() => {
+                    setTaskListAction({
+                      filters: taskGuard.assignmentId
+                        ? {
+                            assignee: { assignmentId: taskGuard.assignmentId },
+                            status,
+                          }
+                        : { status },
+                    });
+                  }}
+                >
+                  {t(`projects.tasks.viewOpen.${status}`)}
+                </a>
+              ))}
+            </div>
+          </Notice>
+        ) : null}
       </div>
       <ProjectActivitiesSection
         attendanceService={activityAttendanceService}
@@ -395,6 +427,18 @@ function ProjectDetailForResource({
         projectId={id}
         projectStatus={project.status}
         service={activityService}
+      />
+      <ProjectTasksSection
+        assignments={assignments}
+        canManage={
+          project.status === 'active' &&
+          (capabilities?.manage === true ||
+            capabilities?.manageAssigned === true)
+        }
+        listAction={taskListAction}
+        onRefreshDetail={load}
+        projectId={id}
+        service={taskService}
       />
       <section
         aria-labelledby="project-participation-title"
