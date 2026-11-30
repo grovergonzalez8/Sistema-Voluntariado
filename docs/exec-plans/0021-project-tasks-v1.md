@@ -1,8 +1,8 @@
 # ExecPlan 0021 — Project Tasks V1
 
-- Estado: diseño aprobado el 2026-11-29. Fase A verificada en PostgreSQL 17.11. Integración frontend implementada en una sola fase. Quality hospedado pendiente.
+- Estado: diseño aprobado el 2026-11-29. Fase A verificada en PostgreSQL 17.11. Integración frontend implementada en una sola fase. Quality hospedado aprobado en el PR borrador 12.
 - Fecha: 2026-11-29.
-- Worktree: `codex/stabilized-main` en `7c21e84201a39805928d63de7b93ea68220e8db2`.
+- Base de integración: `main` en `7c21e84201a39805928d63de7b93ea68220e8db2`. Rama de entrega: `feature/project-tasks-v1`.
 
 ## Objetivo
 
@@ -147,7 +147,7 @@ El incremento se acepta cuando los recorridos autorizados funcionan desde el det
 - [x] Implementar la migración 0015, las pruebas pgTAP y el harness de concurrencia.
 - [x] Verificar la fase A en PostgreSQL 17.11 descartable.
 - [x] Integrar contratos, interfaz, pruebas y documentación en una sola fase frontend.
-- [ ] Completar Quality hospedado con Supabase local de CI y Playwright real.
+- [x] Completar Quality hospedado con Supabase local de CI y Playwright real.
 
 ## Descubrimientos
 
@@ -229,3 +229,19 @@ La rama se publicó en el [PR borrador 12](https://github.com/grovergonzalez8/Si
 | [Quality 31, intento 2](https://github.com/grovergonzalez8/Sistema-Voluntariado/actions/runs/46346387442/attempts/2) | El mismo SHA superó el preflight. Pasaron los 25 casos Playwright existentes. Los dos nuevos encontraron que el buscador de etiquetas exactas de Playwright incluía las opciones del selector al buscar «Prioridad». La limpieza del stack pasó.   |
 
 Se asociaron etiquetas explícitas con los selectores del editor y de filtros. La prueba focalizada ahora comprueba que el texto de cada etiqueta de selección del editor es independiente de las opciones. Pasaron 9/9 pruebas de la sección y el lint focalizado. Se conservaron las aserciones Playwright y el workflow.
+
+[Quality 33](https://github.com/grovergonzalez8/Sistema-Voluntariado/actions/runs/46348293706) aprobó todos los pasos con la punta `09a97d8b6ce9487a42da6acfcd0e2e872af8d420`. GitHub Actions ejecutó la combinación sintética `cd5c56d4b88da3ddbd5b9589cae05e6c61302b2d` contra la base indicada arriba. Los commits `da9205c` y `09a97d8` contienen la corrección de etiquetas y el ajuste de tipado estricto de la regresión.
+
+| Gate hospedado         | Evidencia                                                                                                                                                                                                               |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Aplicación             | Node 22.18.0 y pnpm 11.9.0. `verify` pasó con formato, lint, arquitectura, TypeScript, build, 470 unitarias y 23 integraciones. Son las 469 unitarias de la fase frontend más la regresión de terminalidad concurrente. |
+| Aislamiento y arranque | 4/4 pruebas del verificador. Publicaciones Docker efectivas en loopback, comprobadas en el arranque antes del seed y después de cada reset.                                                                             |
+| Migraciones y DB lint  | 15 migraciones aplicadas por reset con Supabase CLI 2.109.1 e imagen PostgreSQL 17.6.1.143. DB lint no encontró errores. La evidencia independiente en PostgreSQL 17.11 permanece documentada en la fase A.             |
+| pgTAP y concurrencia   | 11 suites, 714 aserciones. Después de pgTAP, 62/62 escenarios de concurrencia de Projects.                                                                                                                              |
+| Auth y Edge Functions  | Contrato Auth y 8 escenarios de concurrencia de invitaciones aprobados, reset posterior y 33 pruebas del handler aprobadas.                                                                                             |
+| Playwright Chromium    | 27/27 con persistencia real, incluidos los 25 previos. Tasks cubre alta, edición, responsable, filtros, vencimiento, transición, conflicto, revocación, ambos impedimentos y lectura histórica tras recarga.            |
+| Teardown               | La comprobación posterior a E2E confirmó que no quedó un Edge Runtime del proyecto. La limpieza de Supabase y de la red propia terminó con éxito.                                                                       |
+
+La repetición sobre el mismo SHA superó el HTTP 502 observado en el primer preflight, antes de corregir las etiquetas. El workflow y el arnés histórico de Participation se conservaron. La incidencia queda registrada como intermitencia observada del entorno hospedado.
+
+**GO técnico para merge.** El bloqueo `ACCESS EXCLUSIVE` de `audit_logs` en 0015 se mantiene como riesgo de despliegue. Antes de aplicar en otro entorno, la ventana debe considerar el volumen de auditoría y la contención hasta confirmar la transacción. TD-012 sigue abierta.
