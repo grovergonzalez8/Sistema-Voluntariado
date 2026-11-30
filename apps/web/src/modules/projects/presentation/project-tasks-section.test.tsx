@@ -153,11 +153,11 @@ describe('Project Tasks detail', () => {
       name: 'Prioridad',
     });
     expect(priority).toHaveProperty('value', 'normal');
-    expect(priority.labels?.[0]?.textContent).toBe('Prioridad');
+    expect(priority.labels[0]?.textContent).toBe('Prioridad');
     const select = screen.getByRole<HTMLSelectElement>('combobox', {
       name: /^Responsable$/u,
     });
-    expect(select.labels?.[0]?.textContent).toBe('Responsable');
+    expect(select.labels[0]?.textContent).toBe('Responsable');
     expect(
       within(select)
         .getAllByRole('option')
