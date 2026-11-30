@@ -124,9 +124,12 @@ export function ProjectTaskForm({
         ) : null}
       </label>
       <div className="project-task-fields">
-        <label className="field">
-          <span>{t('projects.tasks.priorityLabel')}</span>
+        <div className="field">
+          <label htmlFor="project-task-priority">
+            {t('projects.tasks.priorityLabel')}
+          </label>
           <select
+            id="project-task-priority"
             disabled={blocked || busy}
             name="projectTaskPriority"
             onChange={(event) => {
@@ -143,7 +146,7 @@ export function ProjectTaskForm({
               </option>
             ))}
           </select>
-        </label>
+        </div>
         <Field
           disabled={blocked || busy}
           error={
@@ -157,9 +160,12 @@ export function ProjectTaskForm({
           type="date"
           value={input.dueOn ?? ''}
         />
-        <label className="field">
-          <span>{t('projects.tasks.assignee')}</span>
+        <div className="field">
+          <label htmlFor="project-task-assignee">
+            {t('projects.tasks.assignee')}
+          </label>
           <select
+            id="project-task-assignee"
             disabled={blocked || busy}
             name="projectTaskAssignee"
             onChange={(event) => {
@@ -190,7 +196,7 @@ export function ProjectTaskForm({
               {t('projects.tasks.errors.ineligible')}
             </span>
           ) : null}
-        </label>
+        </div>
       </div>
       <div className="button-row">
         <Button

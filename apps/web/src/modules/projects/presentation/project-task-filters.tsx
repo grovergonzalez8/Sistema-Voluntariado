@@ -34,9 +34,12 @@ export function ProjectTaskFilters({
       role="group"
       aria-label={t('projects.tasks.filters')}
     >
-      <label className="field">
-        <span>{t('projects.tasks.filterStatus')}</span>
+      <div className="field">
+        <label htmlFor="project-task-filter-status">
+          {t('projects.tasks.filterStatus')}
+        </label>
         <select
+          id="project-task-filter-status"
           onChange={(event) => {
             const value = projectTaskStatuses.find(
               (item) => item === event.currentTarget.value,
@@ -55,10 +58,13 @@ export function ProjectTaskFilters({
             </option>
           ))}
         </select>
-      </label>
-      <label className="field">
-        <span>{t('projects.tasks.filterPriority')}</span>
+      </div>
+      <div className="field">
+        <label htmlFor="project-task-filter-priority">
+          {t('projects.tasks.filterPriority')}
+        </label>
         <select
+          id="project-task-filter-priority"
           onChange={(event) => {
             const value = projectTaskPriorities.find(
               (item) => item === event.currentTarget.value,
@@ -77,10 +83,13 @@ export function ProjectTaskFilters({
             </option>
           ))}
         </select>
-      </label>
-      <label className="field">
-        <span>{t('projects.tasks.filterAssignee')}</span>
+      </div>
+      <div className="field">
+        <label htmlFor="project-task-filter-assignee">
+          {t('projects.tasks.filterAssignee')}
+        </label>
         <select
+          id="project-task-filter-assignee"
           onChange={(event) => {
             const value = event.currentTarget.value;
             const filters = { ...query };
@@ -107,7 +116,7 @@ export function ProjectTaskFilters({
             </option>
           ))}
         </select>
-      </label>
+      </div>
       <label className="project-task-overdue-filter">
         <input
           checked={overdue ?? false}

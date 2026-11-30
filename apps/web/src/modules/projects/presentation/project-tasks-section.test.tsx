@@ -149,11 +149,15 @@ describe('Project Tasks detail', () => {
       await screen.findByText('No hay tareas para los filtros seleccionados.'),
     ).toBeDefined();
     await user.click(screen.getByRole('button', { name: 'Crear tarea' }));
-    expect(screen.getByRole('combobox', { name: 'Prioridad' })).toHaveProperty(
-      'value',
-      'normal',
-    );
-    const select = screen.getByRole('combobox', { name: /^Responsable$/u });
+    const priority = screen.getByRole<HTMLSelectElement>('combobox', {
+      name: 'Prioridad',
+    });
+    expect(priority).toHaveProperty('value', 'normal');
+    expect(priority.labels?.[0]?.textContent).toBe('Prioridad');
+    const select = screen.getByRole<HTMLSelectElement>('combobox', {
+      name: /^Responsable$/u,
+    });
+    expect(select.labels?.[0]?.textContent).toBe('Responsable');
     expect(
       within(select)
         .getAllByRole('option')
