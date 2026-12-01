@@ -13,6 +13,8 @@
 | TD-010 | Project Detail conserva secciones históricas extensas | Activities y Participants tienen secciones propias, pero assignments/managers mantienen la página cerca de su límite de revisión | extraer por slice solo cuando vuelva a crecer                   |
 | TD-011 | Email de invitación sin locale dinámico               | Supabase local usa un único template y no ofrece selección dinámica limpia por `preferred_locale`                                | adoptar una capacidad soportada del proveedor sin mailer propio |
 
+| TD-012 | Limpieza incompleta del harness histórico de Participation | El filtro de limpieza usa un nombre de entidad distinto al de los eventos de asignación, por lo que quedaron 15 eventos sintéticos en la validación de 0021 | Alinear el filtro con `project_assignment` y comprobar rollback y huellas del seed antes y después. Quality ejecuta pgTAP antes de concurrencia. |
+
 La deuda no autoriza pantallas falsas ni controles de seguridad incompletos.
 Activity Attendance V1 cerró su recorrido PostgreSQL–UI y E2E canónico; sus
 extensiones excluidas no se registran como deuda sin requisitos de producto.

@@ -98,6 +98,20 @@ El índice único parcial `(activity_id, volunteer_id) where ended_at is null` i
 
 Attendance pertenece a una Participation concreta y no fusiona ocurrencias históricas del mismo Volunteer/Activity. El RPC de mutación exige Project `active`, Activity `completed`, ownership exacto y `expected_status` para correcciones; una Participation finalizada sigue siendo elegible. RLS no tiene policies permisivas ni grants de tabla, no existe DELETE físico y el cierre conserva faltantes como `unregistered` histórico. La tabla no duplica Project, Activity, Volunteer, nombre, email, teléfono, `phone_match_key` ni metadata Auth.
 
+## `project_tasks`
+
+| Campo                                           | Contrato                                                                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `id`, `project_id`                              | UUID de tarea y de su proyecto. Identidad inmutable.                                                                |
+| `title`, `description`                          | Texto canónico. Título de 1 a 120 puntos de código y descripción opcional de hasta 1.000.                           |
+| `status`, `priority`                            | `pending\|in_progress\|completed\|cancelled` y `low\|normal\|high`. Defaults `pending` y `normal`.                  |
+| `assignment_id`                                 | Ocurrencia opcional del mismo proyecto. Debe estar activa mientras la tarea esté abierta.                           |
+| `due_on`                                        | Día civil opcional, inclusivo. La proyección `overdue` usa America/La_Paz y solo aplica a tareas abiertas.          |
+| `revision`                                      | Entero positivo. Se incrementa ante cada mutación efectiva y se exige su valor esperado para editar o transicionar. |
+| `created_at`, `updated_at`, `status_changed_at` | Timestamps de servidor. El último cambia al transicionar.                                                           |
+
+Solo las RPC autorizadas acceden a la tabla. El histórico terminal conserva la ocurrencia del responsable y el log de auditoría registra revisión y cambios de asignación mediante IDs técnicos. Los títulos y descripciones quedan fuera de la auditoría.
+
 ## `profiles`
 
 | Columna            | Tipo               | Regla                               |
@@ -225,6 +239,7 @@ No se guardan tokens, correo, teléfono, nombre, contraseña, valores personales
 - Administración: `list_accounts`, `get_account_detail`, `change_account_status`, `manage_account_role`.
 - Padrón: `list_volunteers`, `get_volunteer_detail`, `find_volunteer_duplicates`, `create_volunteer`, `update_volunteer`, `preview_volunteer_import_duplicates`, `import_volunteers`, `export_volunteers`.
 - Proyectos: `list_projects`, `get_project_detail`, `create_project`, `update_project`, `close_project`, `list_project_assignments`, `search_project_volunteer_candidates`, `assign_volunteer_to_project`, `finish_project_volunteer_assignment`, `list_volunteer_projects`, `list_project_manager_assignments`, `search_project_manager_candidates`, `assign_project_manager`, `finish_project_manager_assignment`, `list_project_activities`, `get_project_activity_detail`, `create_project_activity`, `update_project_activity`, `complete_project_activity`, `cancel_project_activity`, `list_project_activity_participations`, `search_project_activity_volunteer_candidates`, `create_project_activity_participation`, `finish_project_activity_participation`, `list_project_activity_attendances`, `set_project_activity_attendance`.
+- Tareas de proyecto: `list_project_tasks`, `get_project_task`, `create_project_task`, `update_project_task`, `transition_project_task`.
 - Reglas internas: `user_has_permission`, `user_has_active_role`, `can_user_grant_role`, `is_account_transition_allowed`, helpers contextuales específicos de Projects y guards de consistencia/auditoría.
 
 Las funciones expuestas a `authenticated` derivan el actor del JWT. Las funciones de staging, reconciliación, ACK y finalización de entrega se conceden únicamente a `service_role`; las tablas nuevas no conceden acceso directo a `anon` o `authenticated`. Que Auth acepte la operación prueba únicamente aceptación por Auth/proveedor, no entrega física en la bandeja humana.

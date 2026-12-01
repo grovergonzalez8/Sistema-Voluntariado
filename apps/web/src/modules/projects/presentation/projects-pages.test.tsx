@@ -32,6 +32,7 @@ import type {
   ProjectPage,
 } from '../application/project-management-gateway';
 import { ProjectManagementService } from '../application/project-management-service';
+import { ProjectTaskService } from '../application/project-task-service';
 import type { ProjectActivityGateway } from '../application/project-activity-gateway';
 import type { ProjectActivityParticipationGateway } from '../application/project-activity-participation-gateway';
 import { ProjectActivityParticipationService } from '../application/project-activity-participation-service';
@@ -152,6 +153,14 @@ function createGateway(
     ...overrides,
   };
 }
+
+const taskService = new ProjectTaskService({
+  create: () => Promise.reject(new Error('Unexpected task mutation')),
+  get: () => Promise.reject(new Error('Unexpected task detail')),
+  list: () => Promise.resolve(success({ nextTaskId: null, tasks: [] })),
+  transition: () => Promise.reject(new Error('Unexpected task mutation')),
+  update: () => Promise.reject(new Error('Unexpected task mutation')),
+});
 
 function createActivityService(): ProjectActivityService {
   const gateway: ProjectActivityGateway = {
@@ -339,6 +348,7 @@ async function renderResourcePage(
               <ProjectEditPage service={service} />
             ) : mode === 'detail' ? (
               <ProjectDetailPage
+                taskService={taskService}
                 service={service}
                 activityService={createActivityService()}
                 activityParticipationService={createActivityParticipationService()}
@@ -359,6 +369,45 @@ async function renderResourcePage(
 }
 
 describe('project detail resource operations', () => {
+  it.each([
+    {
+      action: 'Cerrar proyecto',
+      assignee: '',
+      guard: 'project-open-tasks',
+      message: /Completa o cancela todas las tareas abiertas/u,
+    },
+    {
+      action: 'Finalizar asignación',
+      assignee: assignmentId,
+      guard: 'assignment-open-tasks',
+      message: /Completa, cancela, reasigna o desasigna las tareas abiertas/u,
+    },
+  ] as const)(
+    'shows the task guard from $action and opens the matching task filter',
+    async ({ action, assignee, guard, message }) => {
+      const user = userEvent.setup();
+      const rejection = failure({ code: guard, message: 'database guard' });
+      vi.spyOn(globalThis, 'confirm').mockReturnValue(true);
+      await renderResourcePage('detail', {
+        closeProject: () => Promise.resolve(rejection),
+        endAssignment: () => Promise.resolve(rejection),
+      });
+      await user.click(await screen.findByRole('button', { name: action }));
+      expect(await screen.findByText(message)).toBeDefined();
+      await user.click(
+        screen.getByRole('link', { name: 'Ver tareas en curso' }),
+      );
+      expect(
+        screen.getByRole('combobox', { name: 'Filtrar tareas por estado' }),
+      ).toHaveProperty('value', 'in_progress');
+      expect(
+        screen.getByRole('combobox', {
+          name: 'Filtrar tareas por responsable',
+        }),
+      ).toHaveProperty('value', assignee);
+    },
+  );
+
   it('preserves descriptive editing of a closed project', async () => {
     const user = userEvent.setup();
     const update = vi
@@ -1549,6 +1598,7 @@ describe('project administration pages', () => {
           <Route
             element={
               <ProjectDetailPage
+                taskService={taskService}
                 activityAttendanceService={createActivityAttendanceService()}
                 activityParticipationService={createActivityParticipationService()}
                 activityService={createActivityService()}
@@ -1645,6 +1695,7 @@ describe('project administration pages', () => {
           <Route
             element={
               <ProjectDetailPage
+                taskService={taskService}
                 activityAttendanceService={createActivityAttendanceService()}
                 activityParticipationService={createActivityParticipationService()}
                 activityService={createActivityService()}

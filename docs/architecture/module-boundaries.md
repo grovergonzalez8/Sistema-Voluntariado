@@ -21,4 +21,4 @@ Un módulo exporta una API explícita desde `index.ts`. Ningún consumidor impor
 
 ## Evolución
 
-No existen directorios de código para alojamiento, grupos, tareas, finanzas o incidencias. Project Activities, Participation y Attendance V1 viven dentro de `projects`; no establecen un contexto Work ni un framework genérico de recursos hijos. Cada contexto futuro requiere reglas, recorrido vertical y ExecPlan propios. El scope explícito de project manager no constituye un framework reutilizable; coordinator, organización/región, capacidad, RSVP, calendario, aprobación o portal del voluntario requieren reglas nuevas.
+No existen contextos de código propios para alojamiento, grupos, finanzas o incidencias. Project Activities, Participation, Attendance y Tasks V1 viven dentro de `projects`; no establecen un contexto Work ni un framework genérico de recursos hijos. Cada contexto futuro requiere reglas, recorrido vertical y ExecPlan propios. El scope explícito de project manager no constituye un framework reutilizable; coordinator, organización/región, capacidad, RSVP, calendario, aprobación o portal del voluntario requieren reglas nuevas.

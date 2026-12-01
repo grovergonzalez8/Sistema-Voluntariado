@@ -97,11 +97,80 @@ interface ProjectActivityAttendanceProjectionRow {
   updated_at: string;
 }
 
+interface ProjectTaskRow {
+  assignment_id: string | null;
+  created_at: string;
+  description: string | null;
+  due_on: string | null;
+  id: string;
+  priority: 'low' | 'normal' | 'high';
+  project_id: string;
+  revision: number;
+  status: 'pending' | 'in_progress' | 'completed' | 'cancelled';
+  status_changed_at: string;
+  title: string;
+  updated_at: string;
+}
+
+type ProjectTaskReadRow = ProjectTaskRow & { overdue: boolean };
+interface ProjectTaskEditableArgs {
+  requested_assignment_id: string | null;
+  requested_description: string | null;
+  requested_due_on: string | null;
+  requested_priority: ProjectTaskRow['priority'];
+  requested_title: string;
+}
+type ProjectTaskEditArgs = Pick<
+  ProjectTaskEditableArgs,
+  keyof ProjectTaskEditableArgs
+>;
+
 export interface Database {
   public: {
     CompositeTypes: Record<string, never>;
     Enums: Record<string, never>;
     Functions: {
+      create_project_task: {
+        Args: Partial<ProjectTaskEditableArgs> & {
+          requested_project_id: string;
+          requested_title: string;
+        };
+        Returns: ProjectTaskRow[];
+      };
+      get_project_task: {
+        Args: { requested_project_id: string; requested_task_id: string };
+        Returns: ProjectTaskReadRow[];
+      };
+      list_project_tasks: {
+        Args: {
+          requested_after_task_id?: string | null;
+          requested_assignment_id?: string | null;
+          requested_limit?: number;
+          requested_overdue?: boolean;
+          requested_priority?: ProjectTaskRow['priority'] | null;
+          requested_project_id: string;
+          requested_status?: ProjectTaskRow['status'] | null;
+          requested_unassigned?: boolean;
+        };
+        Returns: ProjectTaskReadRow[];
+      };
+      transition_project_task: {
+        Args: {
+          expected_revision: number;
+          requested_project_id: string;
+          requested_status: ProjectTaskRow['status'];
+          requested_task_id: string;
+        };
+        Returns: ProjectTaskRow[];
+      };
+      update_project_task: {
+        Args: ProjectTaskEditArgs & {
+          expected_revision: number;
+          requested_project_id: string;
+          requested_task_id: string;
+        };
+        Returns: ProjectTaskRow[];
+      };
       accept_current_account_invitation: {
         Args: Record<string, never>;
         Returns: {
