@@ -107,7 +107,9 @@ where r.code = 'administrator'
     'volunteer_registry.create',
     'volunteer_registry.update',
     'volunteer_registry.import',
-    'volunteer_registry.export'
+    'volunteer_registry.export',
+    'group.read',
+    'group.manage'
   )
 on conflict do nothing;
 
