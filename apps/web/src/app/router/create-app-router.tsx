@@ -34,6 +34,7 @@ import {
   VolunteersPage,
 } from '../../modules/volunteers';
 import { AppShell } from './app-shell';
+import { GroupsRoute } from './groups-route';
 import { ProfileRoute } from './profile-route';
 
 export function createAppRouter(
@@ -59,6 +60,43 @@ export function createAppRouter(
               children: [
                 {
                   children: [
+                    {
+                      element: <PermissionRoute permission="group.read" />,
+                      children: [
+                        {
+                          path: 'admin/groups',
+                          element: (
+                            <GroupsRoute
+                              screen="list"
+                              service={services.groups}
+                            />
+                          ),
+                        },
+                        {
+                          path: 'admin/groups/:id',
+                          element: (
+                            <GroupsRoute
+                              screen="detail"
+                              service={services.groups}
+                            />
+                          ),
+                        },
+                      ],
+                    },
+                    {
+                      element: <PermissionRoute permission="group.manage" />,
+                      children: [
+                        {
+                          path: 'admin/groups/new',
+                          element: (
+                            <GroupsRoute
+                              screen="create"
+                              service={services.groups}
+                            />
+                          ),
+                        },
+                      ],
+                    },
                     {
                       element: (
                         <ProfileRoute profileService={services.profile} />

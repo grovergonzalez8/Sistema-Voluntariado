@@ -1,5 +1,6 @@
 import i18next, { type i18n } from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { groupsEnglish, groupsSpanish } from './group-translations';
 
 const sharedEnglish = {
   access: {
@@ -928,6 +929,8 @@ const resources = {
   en: {
     translation: {
       ...sharedEnglish,
+      navigation: { ...sharedEnglish.navigation, groups: groupsEnglish.title },
+      groups: groupsEnglish,
       login: {
         description: 'Use the personal account provided by the organization.',
         email: 'Email',
@@ -963,6 +966,8 @@ const resources = {
   es: {
     translation: {
       ...sharedSpanish,
+      navigation: { ...sharedSpanish.navigation, groups: groupsSpanish.title },
+      groups: groupsSpanish,
       login: {
         description: 'Utiliza la cuenta personal provista por la organización.',
         email: 'Correo electrónico',

@@ -112,6 +112,12 @@ Attendance pertenece a una Participation concreta y no fusiona ocurrencias hist�
 
 Solo las RPC autorizadas acceden a la tabla. El histórico terminal conserva la ocurrencia del responsable y el log de auditoría registra revisión y cambios de asignación mediante IDs técnicos. Los títulos y descripciones quedan fuera de la auditoría.
 
+## `volunteer_groups` y `volunteer_group_memberships`
+
+`volunteer_groups` usa UUID y admite nombres iguales. La ficha conserva nombre, descripción opcional, estado activo o archivado, revisión y fechas de servidor. El archivo es terminal. La revisión avanza con una edición efectiva o un archivo.
+
+`volunteer_group_memberships` registra cada ocurrencia con UUID, referencias al grupo y al Volunteer, fecha de inicio y fecha de fin opcional. El índice único parcial permite una sola ocurrencia activa por pareja. La reincorporación agrega otra fila. La consulta proyecta el nombre vigente del padrón. Los eventos de Groups registran identificadores, campos y estados técnicos con metadata vacía.
+
 ## `profiles`
 
 | Columna            | Tipo               | Regla                               |
@@ -240,6 +246,7 @@ No se guardan tokens, correo, teléfono, nombre, contraseña, valores personales
 - Padrón: `list_volunteers`, `get_volunteer_detail`, `find_volunteer_duplicates`, `create_volunteer`, `update_volunteer`, `preview_volunteer_import_duplicates`, `import_volunteers`, `export_volunteers`.
 - Proyectos: `list_projects`, `get_project_detail`, `create_project`, `update_project`, `close_project`, `list_project_assignments`, `search_project_volunteer_candidates`, `assign_volunteer_to_project`, `finish_project_volunteer_assignment`, `list_volunteer_projects`, `list_project_manager_assignments`, `search_project_manager_candidates`, `assign_project_manager`, `finish_project_manager_assignment`, `list_project_activities`, `get_project_activity_detail`, `create_project_activity`, `update_project_activity`, `complete_project_activity`, `cancel_project_activity`, `list_project_activity_participations`, `search_project_activity_volunteer_candidates`, `create_project_activity_participation`, `finish_project_activity_participation`, `list_project_activity_attendances`, `set_project_activity_attendance`.
 - Tareas de proyecto: `list_project_tasks`, `get_project_task`, `create_project_task`, `update_project_task`, `transition_project_task`.
+- Groups usa `list_volunteer_groups`, `get_volunteer_group`, `create_volunteer_group`, `update_volunteer_group`, `archive_volunteer_group`, `list_volunteer_group_memberships`, `search_volunteer_group_candidates`, `add_volunteer_group_member` y `end_volunteer_group_membership`.
 - Reglas internas: `user_has_permission`, `user_has_active_role`, `can_user_grant_role`, `is_account_transition_allowed`, helpers contextuales específicos de Projects y guards de consistencia/auditoría.
 
 Las funciones expuestas a `authenticated` derivan el actor del JWT. Las funciones de staging, reconciliación, ACK y finalización de entrega se conceden únicamente a `service_role`; las tablas nuevas no conceden acceso directo a `anon` o `authenticated`. Que Auth acepte la operación prueba únicamente aceptación por Auth/proveedor, no entrega física en la bandeja humana.
