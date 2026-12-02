@@ -11,7 +11,7 @@ Permitir que la administración registre grupos institucionales y gestione sus i
 
 ## Estado inicial y contratos vigentes
 
-- [ADR 0011](../adr/0011-defer-future-schema.md) difiere Groups hasta definir reglas, cardinalidades y autoridad. El [mapa de contextos](../architecture/context-map.md) identifica Volunteer Groups como futuro y la [visión de producto](../product/vision.md) exige incorporar recorridos verticales con los datos indispensables.
+- [ADR 0011](../adr/0011-defer-future-schema.md) difirió Groups hasta definir reglas, cardinalidades y autoridad. En la base de este plan, el mapa de contextos identificaba Volunteer Groups como futuro. La visión de producto exige recorridos verticales con los datos indispensables. [Mapa de contextos](../architecture/context-map.md) · [Visión del producto](../product/vision.md)
 - [Volunteers V1](0003-volunteer-registry-v1.md) posee registros institucionales actuales e históricos. `volunteers` identifica por UUID y carece de estado, elegibilidad por periodo o vínculo con Auth, accounts y profiles. Nombre, correo y teléfono pueden coincidir entre registros legítimos. [Diccionario de datos](../data/data-dictionary.md#volunteers)
 - [Identity](0002-account-lifecycle.md) resuelve actor, cuenta activa y permisos efectivos. El alcance de coordinator corresponde a cuentas e invitaciones de origen propio. El alcance de project manager corresponde al proyecto exacto. [Roles y permisos](../product/roles-and-permissions.md)
 - [Project Volunteer Assignments](0004-project-volunteer-assignments-v1.md) es el precedente de ocurrencias históricas y bloqueo de cierre. Su edición descriptiva posterior al cierre pertenece a Projects. Groups archivados quedan íntegramente en solo lectura por la regla aprobada para este incremento.
@@ -199,3 +199,9 @@ Quality ya aplica las 16 migraciones y el seed al iniciar el job, ejecuta pgTAP 
 - Los dos recorridos Playwright versionados quedan pendientes de ejecución con Supabase real en Quality hospedado.
 
 **GO para ejecutar Quality hospedado.** El gate canónico de Supabase y Playwright sigue abierto hasta obtener evidencia del runner.
+
+## Primera ejecución hospedada
+
+La base vigente era `a97255b120fcc70492dbd772e9dff02a5545557f`. El PR borrador #13 ejecutó Quality sobre `d6762d490785b31d0919ccf03210bdf14cc28243`. Pasaron el reset con las 16 migraciones, DB lint, 808 aserciones pgTAP, 62 carreras de Projects, 15 de Groups, el contrato de Auth y las pruebas de Edge Functions. Playwright aprobó 28 de 29 casos. [PR borrador #13](https://github.com/grovergonzalez8/Sistema-Voluntariado/pull/13) · [Quality inicial](https://github.com/grovergonzalez8/Sistema-Voluntariado/actions/runs/46806036640)
+
+El recorrido de edición concurrente agotó su espera al buscar la etiqueta exacta «Descripción» en un campo prellenado. Chromium reprodujo cero coincidencias cuando el control estaba anidado en la etiqueta y una coincidencia al separar ambos elementos y asociarlos por `htmlFor` e ID. La prueba focal comprueba la etiqueta con el valor prellenado y Playwright conserva la búsqueda exacta. El teardown de Supabase terminó correctamente también en el intento fallido.

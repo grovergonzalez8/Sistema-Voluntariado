@@ -65,8 +65,8 @@ export function GroupFields({
           onName(event.target.value);
         }}
       />
-      <label className="field" htmlFor={descriptionId}>
-        {t('groups.description')}
+      <div className="field">
+        <label htmlFor={descriptionId}>{t('groups.description')}</label>
         <textarea
           id={descriptionId}
           name="groupDescription"
@@ -77,7 +77,7 @@ export function GroupFields({
             onDescription(event.target.value);
           }}
         />
-      </label>
+      </div>
     </>
   );
 }

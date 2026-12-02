@@ -180,7 +180,9 @@ it('searches the same value again, resets the cursor on filters and ignores supe
 it('preserves the draft through a conflict and requires explicit adoption of the current revision', async () => {
   const { gateway, props } = fixture();
   gateway.get
-    .mockResolvedValueOnce(success(group))
+    .mockResolvedValueOnce(
+      success({ ...group, description: 'Descripción vigente' }),
+    )
     .mockResolvedValue(
       success({ ...group, revision: 2, name: 'Cambio vigente' }),
     );
@@ -195,6 +197,9 @@ it('preserves the draft through a conflict and requires explicit adoption of the
     <GroupDetailPage {...props} groupId={groupId} />,
   );
   await user.click(await screen.findByRole('button', { name: 'Editar grupo' }));
+  const description = screen.getByLabelText<HTMLTextAreaElement>('Descripción');
+  expect(description.value).toBe('Descripción vigente');
+  expect(description.labels?.[0]?.textContent).toBe('Descripción');
   const name = screen.getByLabelText<HTMLInputElement>('Nombre', {
     exact: true,
   });
