@@ -1,6 +1,6 @@
 # ExecPlan 0022 — Groups V1
 
-- Estado del 1 de diciembre de 2026. Recorrido vertical implementado. Backend verificado en PostgreSQL nativo y gate Supabase canónico pendiente.
+- Estado del 2 de diciembre de 2026. Recorrido vertical implementado y Quality hospedado aprobado sobre la revisión funcional.
 - Fecha: 2026-12-01.
 - Base: `origin/main` en `a97255b120fcc70492dbd772e9dff02a5545557f`. Worktree de desarrollo en `codex/stabilized-main`.
 - La aprobación cubre el backend y el recorrido vertical de Groups. Quality hospedado comprobará conjuntamente el backend y la interfaz.
@@ -145,7 +145,7 @@ La entrega se acepta cuando el recorrido administrativo funciona con UUID de pad
 - [x] Contrastar decisiones de dominio, límites, seguridad SQL y cobertura con revisiones de solo lectura.
 - [x] Aprobar las decisiones funcionales y el diseño.
 - [x] Implementar 0016, pgTAP, el arnés de concurrencia y su gate en Quality.
-- [ ] Ejecutar el gate canónico de Supabase local en un runner descartable autorizado.
+- [x] Ejecutar el gate canónico de Supabase local en un runner descartable autorizado.
 - [x] Implementar aplicación, adaptador, interfaz y pruebas Vitest, MSW y Playwright.
 
 ## Descubrimientos y decisiones de diseño
@@ -198,7 +198,7 @@ Quality ya aplica las 16 migraciones y el seed al iniciar el job, ejecuta pgTAP 
 - `TURBO_FORCE=true corepack pnpm verify` terminó con código 0 en Node.js 22.18.0 y pnpm 11.9.0. Pasaron lint de límites y los cuatro probes de arquitectura, typecheck, 476 pruebas unitarias web, 28 de integración web y el build.
 - Los dos recorridos Playwright versionados quedan pendientes de ejecución con Supabase real en Quality hospedado.
 
-**GO para ejecutar Quality hospedado.** El gate canónico de Supabase y Playwright sigue abierto hasta obtener evidencia del runner.
+La fase local quedó lista para Quality hospedado. La evidencia del runner se registra a continuación.
 
 ## Primera ejecución hospedada
 
@@ -207,3 +207,22 @@ La base vigente era `a97255b120fcc70492dbd772e9dff02a5545557f`. El PR borrador #
 El recorrido de edición concurrente agotó su espera al buscar la etiqueta exacta «Descripción» en un campo prellenado. Chromium reprodujo cero coincidencias cuando el control estaba anidado en la etiqueta y una coincidencia al separar ambos elementos y asociarlos por `htmlFor` e ID. La prueba focal comprueba la etiqueta con el valor prellenado y Playwright conserva la búsqueda exacta. El teardown de Supabase terminó correctamente también en el intento fallido.
 
 La primera corrección se detuvo en ESLint por un encadenamiento opcional redundante en la regresión. La aserción compara ahora la lista completa de etiquetas asociadas con la única etiqueta esperada. El lint focal y las seis pruebas de Groups pasaron antes del siguiente push. [Quality de la primera corrección](https://github.com/grovergonzalez8/Sistema-Voluntariado/actions/runs/46807613369)
+
+## Quality hospedado y preparación del merge
+
+El PR borrador #13 integra el backend en `4e8366f`, el frontend en `d6762d4` y las correcciones en `b17d706` y `75a40fc`. Quality concluyó con éxito sobre `75a40fca2ec03803eeb108611dc5799241af34aa` contra la base `a97255b120fcc70492dbd772e9dff02a5545557f`. [PR borrador #13](https://github.com/grovergonzalez8/Sistema-Voluntariado/pull/13) · [Quality de la revisión funcional](https://github.com/grovergonzalez8/Sistema-Voluntariado/actions/runs/46807870526)
+
+| Gate                        | Resultado observado                                                                                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Herramientas y dependencias | Node.js 22.18.0, pnpm 11.9.0 e instalación con lockfile congelado.                                                                                           |
+| `pnpm verify`               | Formato, lint, límites, cuatro probes de arquitectura, typecheck y build. 476 pruebas unitarias web, 28 de integración web, 33 de orquestación y 12 de SMTP. |
+| Aislamiento y reset inicial | 4/4 pruebas de bindings y arranque aislado. Se aplicaron las 16 migraciones y el seed.                                                                       |
+| DB lint y pgTAP             | Sin errores de esquema que reportar. 808/808 aserciones en 12 archivos.                                                                                      |
+| Concurrencia                | Projects 62/62 y Groups 15/15. Se ejecutaron después de pgTAP.                                                                                               |
+| Auth y Edge Functions       | Contrato Auth 1/1, concurrencia de invitaciones 8/8 y handler Edge 33/33. El segundo reset y la comprobación de bindings precedieron a Playwright.           |
+| Playwright                  | 29/29 con Supabase real. Pasaron los 27 recorridos existentes y los dos de Groups.                                                                           |
+| Readiness y teardown        | Readiness de Edge Runtime, ausencia de contenedores Edge del proyecto tras E2E y limpieza final del stack confirmadas.                                       |
+
+El recorrido real verificó los grupos homónimos por UUID, las pertenencias simultáneas, la reincorporación, las dos ocurrencias históricas tras recargar, el impedimento de archivo, la ficha archivada en solo lectura y la denegación por enlace directo. El segundo caso confirmó que un conflicto conserva el borrador hasta adoptar explícitamente la revisión vigente. La revisión publicable confirmó que las nueve RPC conservan sus contratos, la auditoría excluye valores personales y los cambios de aplicación respetan los límites de Groups. La evidencia publicada se limita a resultados agregados y enlaces al runner.
+
+**GO técnico para merge.** Se preservan AUD-007, AUD-008 y TD-012. El éxito confirma el teardown normal de Edge Runtime. El arranque parcial de AUD-008 y el riesgo de bloqueo de la primera aplicación de 0015 siguen registrados en sus planes.
