@@ -199,7 +199,9 @@ it('preserves the draft through a conflict and requires explicit adoption of the
   await user.click(await screen.findByRole('button', { name: 'Editar grupo' }));
   const description = screen.getByLabelText<HTMLTextAreaElement>('Descripción');
   expect(description.value).toBe('Descripción vigente');
-  expect(description.labels?.[0]?.textContent).toBe('Descripción');
+  expect(Array.from(description.labels, (label) => label.textContent)).toEqual([
+    'Descripción',
+  ]);
   const name = screen.getByLabelText<HTMLInputElement>('Nombre', {
     exact: true,
   });
