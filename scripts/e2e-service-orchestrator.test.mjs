@@ -367,6 +367,10 @@ test('keeps process ownership aligned across scripts, Playwright, and Actions', 
     rootPackage.scripts['projects:test:concurrency'],
     'node --test scripts/project-volunteer-assignments-concurrency.test.mjs scripts/project-activities-concurrency.test.mjs scripts/project-activity-participations-concurrency.test.mjs scripts/project-activity-attendance-concurrency.test.mjs scripts/project-tasks-concurrency.test.mjs',
   );
+  assert.equal(
+    rootPackage.scripts['groups:test:concurrency'],
+    'node --test scripts/volunteer-groups-concurrency.test.mjs',
+  );
   assert.match(
     rootPackage.scripts['account-lifecycle:test'],
     /db:test.*projects:test:concurrency.*test:e2e/u,
@@ -393,6 +397,12 @@ test('keeps process ownership aligned across scripts, Playwright, and Actions', 
   assert.ok(
     workflow.indexOf('pnpm db:test') <
       workflow.indexOf('pnpm projects:test:concurrency'),
+  );
+  const groupsGate = workflow.indexOf('pnpm groups:test:concurrency');
+  assert.ok(
+    workflow.indexOf('pnpm db:test') < groupsGate &&
+      groupsGate < workflow.lastIndexOf('pnpm db:reset') &&
+      workflow.lastIndexOf('pnpm db:reset') < workflow.indexOf('pnpm test:e2e'),
   );
   assert.ok(
     workflow.indexOf('pnpm projects:test:concurrency') <
