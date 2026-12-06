@@ -71,6 +71,14 @@ Los filtros combinan estado, prioridad, instancia de asignación o ausencia de r
 
 PostgreSQL impide cerrar un proyecto si quedan tareas abiertas, después de comprobar asignaciones activas y actividades programadas. También impide finalizar una asignación con tareas abiertas a su cargo, después de comprobar participaciones en actividades programadas. El mensaje enlaza a tareas pendientes o en curso. Completar, cancelar, reasignar o desasignar libera el impedimento de esa asignación.
 
+## Grupos administrativos
+
+El menú **Grupos** abre `/app/admin/groups` con `group.read`. El listado permite buscar por nombre, filtrar por estado y navegar por páginas. La fecha de alta, el estado y el UUID distinguen grupos con el mismo nombre. Con `group.manage`, **Crear grupo** abre el alta y **Editar grupo** aparece dentro de la ficha activa.
+
+La ficha separa integrantes activos e historial. La búsqueda de candidatos usa el nombre del padrón y el selector identifica cada registro por UUID. Finalizar una membresía exige confirmar la ocurrencia exacta. Reincorporar al mismo Volunteer agrega otra ocurrencia. La pertenencia a otros grupos y las asignaciones de Projects son independientes.
+
+**Archivar grupo** requiere confirmación. Si PostgreSQL encuentra membresías activas, la ficha muestra el impedimento y permite abrir la lista de integrantes activos. Un grupo archivado permite consultar su ficha y sus membresías. Ante un conflicto la aplicación refresca la ficha y conserva el borrador hasta que se adopte la revisión vigente o se descarte. Ante una respuesta incierta se consultan los datos guardados antes de otro intento explícito.
+
 ## Estados observables
 
 - Invitaciones y cuentas: carga, vacío, error seguro, envío y confirmación.

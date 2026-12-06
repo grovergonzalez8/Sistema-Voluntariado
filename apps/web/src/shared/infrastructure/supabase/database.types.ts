@@ -113,6 +113,55 @@ interface ProjectTaskRow {
 }
 
 type ProjectTaskReadRow = ProjectTaskRow & { overdue: boolean };
+interface VolunteerGroupSummaryRow {
+  id: string;
+  name: string;
+  status: 'active' | 'archived';
+  created_at: string;
+  updated_at: string;
+  archived_at: string | null;
+}
+
+interface VolunteerGroupRow extends VolunteerGroupSummaryRow {
+  description: string | null;
+  revision: number;
+}
+
+interface GroupCandidateRow {
+  volunteer_id: string;
+  volunteer_name: string;
+}
+
+interface GroupMembershipRow extends GroupCandidateRow {
+  id: string;
+  group_id: string;
+  started_at: string;
+  ended_at: string | null;
+}
+
+interface GroupRpcArgs {
+  requested_group_id: string;
+  expected_revision: number;
+  requested_name: string;
+  requested_description?: string | null;
+  requested_after_id?: string | null;
+  requested_limit?: number;
+}
+
+type GroupReferenceArgs = Pick<GroupRpcArgs, 'requested_group_id'>;
+type GroupVersionArgs = Pick<
+  GroupRpcArgs,
+  'requested_group_id' | 'expected_revision'
+>;
+type GroupDetailsArgs = Pick<
+  GroupRpcArgs,
+  'requested_name' | 'requested_description'
+>;
+type GroupPagingArgs = Pick<
+  GroupRpcArgs,
+  'requested_after_id' | 'requested_limit'
+>;
+
 interface ProjectTaskEditableArgs {
   requested_assignment_id: string | null;
   requested_description: string | null;
@@ -130,6 +179,49 @@ export interface Database {
     CompositeTypes: Record<string, never>;
     Enums: Record<string, never>;
     Functions: {
+      list_volunteer_groups: {
+        Args: GroupPagingArgs & {
+          requested_search?: string | null;
+          requested_status?: VolunteerGroupSummaryRow['status'] | null;
+        };
+        Returns: VolunteerGroupSummaryRow[];
+      };
+      get_volunteer_group: {
+        Args: GroupReferenceArgs;
+        Returns: VolunteerGroupRow[];
+      };
+      create_volunteer_group: {
+        Args: GroupDetailsArgs;
+        Returns: VolunteerGroupRow[];
+      };
+      update_volunteer_group: {
+        Args: GroupVersionArgs & GroupDetailsArgs;
+        Returns: VolunteerGroupRow[];
+      };
+      archive_volunteer_group: {
+        Args: GroupVersionArgs;
+        Returns: VolunteerGroupRow[];
+      };
+      list_volunteer_group_memberships: {
+        Args: GroupReferenceArgs &
+          GroupPagingArgs & { requested_status?: 'active' | 'ended' | null };
+        Returns: GroupMembershipRow[];
+      };
+      search_volunteer_group_candidates: {
+        Args: GroupReferenceArgs & {
+          requested_search: string;
+          requested_limit?: number;
+        };
+        Returns: GroupCandidateRow[];
+      };
+      add_volunteer_group_member: {
+        Args: GroupReferenceArgs & { requested_volunteer_id: string };
+        Returns: GroupMembershipRow[];
+      };
+      end_volunteer_group_membership: {
+        Args: GroupReferenceArgs & { requested_membership_id: string };
+        Returns: GroupMembershipRow[];
+      };
       create_project_task: {
         Args: Partial<ProjectTaskEditableArgs> & {
           requested_project_id: string;

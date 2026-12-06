@@ -1,6 +1,11 @@
 import { failure, success } from '@sistema-voluntariado/shared-kernel';
 
 import {
+  GroupManagementService,
+  SupabaseGroupManagementGateway,
+} from '../../modules/groups';
+
+import {
   AccountAdministrationService,
   AccountContextService,
   IdentityService,
@@ -40,6 +45,7 @@ import { createSupabaseBrowserClient } from '../../shared/infrastructure/supabas
 import type { Environment } from '../config/environment';
 
 export interface ApplicationServices {
+  readonly groups: GroupManagementService;
   readonly accountAdministration: AccountAdministrationService;
   readonly accountContext: AccountContextService;
   readonly identity: IdentityService;
@@ -134,6 +140,9 @@ export function createApplicationServices(
   );
 
   return {
+    groups: new GroupManagementService(
+      new SupabaseGroupManagementGateway(supabase),
+    ),
     accountAdministration,
     accountContext,
     identity,

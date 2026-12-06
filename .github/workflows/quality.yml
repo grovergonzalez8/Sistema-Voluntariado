@@ -71,6 +71,10 @@ jobs:
         timeout-minutes: 2
         run: pnpm projects:test:concurrency
 
+      - name: Test volunteer groups concurrency
+        timeout-minutes: 2
+        run: pnpm groups:test:concurrency
+
       - name: Test invitation Auth contract and concurrency
         timeout-minutes: 3
         run: |

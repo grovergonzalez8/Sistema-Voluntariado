@@ -28,6 +28,8 @@ El orquestador redirige stdout/stderr de Functions a un directorio temporal, con
 
 ## Equivalente Linux del job
 
+Quality aplica las 16 migraciones con el seed local y ejecuta lint de Supabase, pgTAP y las carreras de Groups antes del reset previo a E2E. El Playwright canónico descubre el spec de Groups y usa Auth y las RPC reales. Se mantienen los controles de red y de propiedad del runtime. [Workflow](../../.github/workflows/quality.yml) · [Recorrido Groups](../../apps/web/tests/e2e/volunteer-groups.spec.ts)
+
 En el runner hospedado, Quality ejecuta primero `scripts/quality-supabase.sh prepare` para instalar una barrera de entrada en la VM efímera y probar que Docker asigna loopback por defecto en la red exclusiva del proyecto. El primer arranque deshabilita temporalmente migraciones y seed. Tras comprobar los bindings efectivos se restaura la configuración, se ejecuta el reset con seed sintético y se repite la comprobación. El entorno local de abajo requiere su propio aislamiento antes de iniciar Supabase.
 
 Desde un clon limpio, con Docker disponible:
@@ -45,6 +47,7 @@ pnpm db:reset
 pnpm exec supabase db lint --local --level warning
 pnpm db:test
 pnpm projects:test:concurrency
+pnpm groups:test:concurrency
 pnpm invitations:test:auth-contract
 pnpm invitations:test:concurrency
 pnpm db:reset

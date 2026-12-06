@@ -68,6 +68,9 @@ export function AppShell() {
               {t('navigation.projects')}
             </NavLink>
           ) : null}
+          {identity.account?.permissions.includes('group.read') ? (
+            <NavLink to="/app/admin/groups">{t('navigation.groups')}</NavLink>
+          ) : null}
         </nav>
         <main className="app-content" id="main-content" tabIndex={-1}>
           <Outlet />

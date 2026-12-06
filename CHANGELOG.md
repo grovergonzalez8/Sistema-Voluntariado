@@ -52,6 +52,8 @@ Los cambios relevantes siguen Keep a Changelog y, cuando existan releases, Seman
 
 ### Added
 
+- Groups V1 incorpora búsqueda y filtros, creación y edición, integrantes simultáneos en distintos grupos, historial de reincorporaciones y archivo terminal. Las ediciones concurrentes preservan el borrador para revisarlo. Quality recoge pgTAP, concurrencia y Playwright.
+
 - Project Tasks V1 incorpora creación, edición, responsables por asignación, transiciones, filtros e histórico en el detalle del proyecto. PostgreSQL calcula el vencimiento en America/La_Paz, protege la revisión y bloquea el cierre o la finalización de una asignación cuando quedan tareas abiertas.
 
 - AUD-005: cobertura Playwright de importación y exportación Excel del padrón, incluidos duplicados, selección, persistencia y contenido del XLSX filtrado. Cinco casos Playwright y 93 aserciones pgTAP aprobados.
